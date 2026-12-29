@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="포춘쿠키를 열어 오늘의 작은 행운과 명언을 만나 보세요.">
+  <meta name="theme-color" content="#fff6e6">
+  <title>나의 작은 행운 – Fortune Cookie</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 40C6 18 20 8 32 8s26 10 26 32c-8 10-18 6-26-4-8 10-18 14-26 4z' fill='%23f5b94a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // 화면이 깜빡이지 않도록 저장된 테마를 먼저 적용합니다
+    try {
+      var savedTheme = localStorage.getItem("fortune-cookie-theme");
+      if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme;
+    } catch (e) {}
+  </script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- 배경 장식: 화면 낭독기에서는 읽지 않습니다 -->
+  <div class="decor" aria-hidden="true">
+    <span>★</span><span>♥</span><span>✦</span><span>♥</span><span>★</span><span>✦</span><span>♥</span><span>★</span>
+  </div>
+
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+
+  <main id="main" class="page">
+    <header class="header">
+      <div class="theme-bar">
+        <button type="button" class="btn small ghost" id="theme-btn" aria-pressed="false">
+          <span aria-hidden="true">🌙</span> 다크모드
+        </button>
+      </div>
+      <p class="eyebrow">Fortune Cookie</p>
+      <h1>나의 작은 행운</h1>
+      <p class="subtitle">쿠키를 톡 눌러 오늘의 행운을 꺼내 보세요</p>
+    </header>
+
+    <section class="card fortune" aria-labelledby="fortune-title">
+      <h2 id="fortune-title" class="sr-only">포춘쿠키</h2>
+
+      <div class="stage" id="stage">
+        <span class="sparkle s1" aria-hidden="true">✦</span>
+        <span class="sparkle s2" aria-hidden="true">♥</span>
+        <span class="sparkle s3" aria-hidden="true">★</span>
+        <span class="sparkle s4" aria-hidden="true">♥</span>
+
+        <!-- button 요소라서 Enter와 Space 키로도 열 수 있습니다 -->
+        <button type="button" class="cookie" id="cookie" aria-label="포춘쿠키 열기" aria-controls="paper">
+          <!-- 같은 쿠키 그림을 두 번 그리고, 지그재그 선을 기준으로 반씩 잘라 보여 줍니다 -->
+          <svg class="half left" viewBox="0 0 240 160" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="clip-left"><path d="M0 0H121V20L111 40L127 58L113 78L121 100V160H0Z"/></clipPath>
+              <clipPath id="clip-right"><path d="M240 0H119V20L109 40L125 58L111 78L119 100V160H240Z"/></clipPath>
+              <g id="cookie-art">
+                <path class="dough" d="M120 18C70 18 30 48 18 94c-6 24 10 44 34 40 26-4 44-24 68-44 24 20 42 40 68 44 24 4 40-16 34-40-12-46-52-76-102-76z"/>
+                <path class="fold" d="M120 90c-22-6-50-2-70 14 10 18 40 14 70-14z"/>
+                <path class="fold" d="M120 90c22-6 50-2 70 14-10 18-40 14-70-14z"/>
+                <path class="shine" d="M50 62c10-14 26-24 42-28"/>
+                <ellipse class="eye" cx="82" cy="60" rx="5" ry="6.5"/>
+                <ellipse class="eye" cx="158" cy="60" rx="5" ry="6.5"/>
+                <circle class="glint" cx="83.5" cy="57.5" r="1.8"/>
+                <circle class="glint" cx="159.5" cy="57.5" r="1.8"/>
+                <ellipse class="cheek" cx="66" cy="74" rx="10" ry="6"/>
+                <ellipse class="cheek" cx="174" cy="74" rx="10" ry="6"/>
+                <path class="mouth" d="M110 66c4 7 16 7 20 0"/>
+              </g>
+            </defs>
+            <use href="#cookie-art" clip-path="url(#clip-left)"/>
+            <path class="crack" d="M120 20L110 40L126 58L112 78L120 90"/>
+          </svg>
+          <svg class="half right" viewBox="0 0 240 160" aria-hidden="true" focusable="false">
+            <use href="#cookie-art" clip-path="url(#clip-right)"/>
+            <path class="crack" d="M120 20L110 40L126 58L112 78L120 90"/>
+          </svg>
+        </button>
+
+        <p class="hint" id="hint" aria-hidden="true">나를 눌러 줘!</p>
+
+        <!-- 명언이 바뀌면 화면 낭독기가 읽어 줍니다 -->
+        <div class="paper-wrap" aria-live="polite" aria-atomic="true">
+          <figure class="paper" id="paper" hidden>
+            <span class="tag" id="quote-theme"></span>
+            <blockquote id="quote-text"></blockquote>
+            <figcaption id="quote-author"></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary wide" id="draw-btn">새로운 행운 뽑기</button>
+        <button type="button" class="btn" id="copy-btn" disabled>명언 복사하기</button>
+        <button type="button" class="btn" id="share-btn" disabled>행운 공유하기</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </section>
+
+    <section class="card manage" aria-labelledby="manage-title">
+      <h2 id="manage-title">나만의 행운 문구</h2>
+      <p class="muted">직접 쓴 문구도 포춘쿠키 속에서 함께 나와요. 이 기기의 브라우저에만 저장됩니다.</p>
+
+      <form id="quote-form" novalidate>
+        <div class="field">
+          <label for="text-input">명언 문구</label>
+          <textarea id="text-input" rows="3" maxlength="120" required aria-describedby="text-count text-error" placeholder="예) 오늘도 충분히 잘하고 있어"></textarea>
+          <div class="field-foot">
+            <p class="error" id="text-error"></p>
+            <span class="count" id="text-count">0 / 120</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="author-input">저자</label>
+            <input id="author-input" type="text" maxlength="30" required aria-describedby="author-error" placeholder="예) 나" autocomplete="off">
+            <p class="error" id="author-error"></p>
+          </div>
+          <div class="field">
+            <label for="theme-input">주제</label>
+            <select id="theme-input">
+              <option>행복</option>
+              <option>사랑</option>
+              <option>용기</option>
+              <option>위로</option>
+              <option>행운</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="save-btn">문구 저장하기</button>
+          <button type="button" class="btn" id="cancel-btn" hidden>수정 취소</button>
+        </div>
+      </form>
+
+      <h3 id="list-title" tabindex="-1">저장한 문구 <span id="list-count">0</span>개</h3>
+      <p class="muted" id="empty-list">아직 저장한 문구가 없어요. 첫 번째 행운을 적어 보세요.</p>
+      <ul class="quote-list" id="quote-list"></ul>
+      <p class="status" id="manage-status" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="footer">오늘 하루도 작은 행운이 함께하길 ★</footer>
+</body>
+</html>
